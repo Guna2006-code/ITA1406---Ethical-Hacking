@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SentinelIQ — Multi-source Threat Intelligence</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">S</div><div><b>SentinelIQ</b><span>Threat Intelligence</span></div></div>
+  <div class="workspace"><small>SECURITY OPERATIONS</small><div class="workspace-box"><i></i><div><b>Live correlation</b><span>Production workspace</span></div></div></div>
+  <nav>
+    <button class="nav active" data-page="overview">◈ <span>Overview</span></button>
+    <button class="nav" data-page="feeds">↯ <span>Intelligence Feeds</span></button>
+    <button class="nav" data-page="indicators">◎ <span>Indicators</span></button>
+    <button class="nav" data-page="graph">⌁ <span>Relationship Graph</span></button>
+    <button class="nav" data-page="campaigns">◉ <span>Campaigns</span></button>
+    <button class="nav" data-page="risk">◐ <span>Risk Analysis</span></button>
+  </nav>
+  <div class="side-status"><span class="live-dot"></span><div><b id="sideStatus">Collection active</b><span id="sideNext">Waiting for first sync</span></div></div>
+  <div class="analyst"><div class="avatar">SA</div><div><b>Security Analyst</b><span>Monitoring workspace</span></div></div>
+</aside>
+<main class="main">
+  <header class="topbar"><div><div class="eyebrow">SECURITY OPERATIONS CENTER</div><h1 id="pageTitle">Threat Intelligence Overview</h1></div><div class="top-actions"><span class="status-pill"><i></i><span id="liveText">Live collection online</span></span><button id="syncBtn" class="btn ghost">↻ Sync now</button><a class="btn primary" href="/api/export">Export ↓</a></div></header>
+
+  <section id="page-overview" class="page active">
+    <div class="hero"><div><div class="label">CORRELATION CENTER</div><h2>Know what matters before it becomes an incident.</h2><p>Live intelligence from external feeds is collected concurrently, normalized, correlated and prioritized for investigation.</p></div><div class="hero-actions"><label class="upload-btn">Upload CSV<input id="fileInput" type="file" accept=".csv"></label><button class="btn primary" id="heroSync">Sync live sources</button></div></div>
+    <div class="metrics"><div class="metric"><span class="metric-icon blue">◇</span><div><span>Total indicators</span><strong id="mTotal">0</strong><small>Stored intelligence</small></div></div><div class="metric"><span class="metric-icon red">!</span><div><span>Critical threats</span><strong id="mCritical">0</strong><small>Immediate attention</small></div></div><div class="metric"><span class="metric-icon amber">△</span><div><span>High risk</span><strong id="mHigh">0</strong><small>Prioritized queue</small></div></div><div class="metric"><span class="metric-icon purple">◎</span><div><span>Campaign clusters</span><strong id="mCampaigns">0</strong><small>Heuristic relationships</small></div></div></div>
+    <div class="grid two"><div class="card"><div class="card-head"><div><h3>Priority threat queue</h3><span>Highest risk indicators across all connected sources</span></div><button class="text-btn" data-page="indicators">View all →</button></div><div class="table-wrap"><table><thead><tr><th>Indicator</th><th>Type</th><th>Source</th><th>Risk</th><th>Verdict</th></tr></thead><tbody id="priorityBody"></tbody></table></div></div><div class="card"><div class="card-head"><div><h3>Live source health</h3><span>Latest collection status</span></div><span class="mini-badge">LIVE</span></div><div id="sourceHealth" class="source-list"></div><div class="health-foot"><span>Average risk</span><b id="avgRisk">0</b><span>Last sync</span><b id="lastSync">—</b></div></div></div>
+    <div class="grid three"><div class="card"><div class="card-head"><div><h3>Indicator composition</h3><span>What the platform is correlating</span></div></div><div id="typeBars" class="bars"></div></div><div class="card"><div class="card-head"><div><h3>Detected campaigns</h3><span>Clusters sharing threat context</span></div></div><div id="campaignMini" class="campaign-list"></div></div><div class="card"><div class="card-head"><div><h3>Multithreading engine</h3><span>Concurrent source processing</span></div><span class="mini-badge green">8 WORKERS</span></div><div class="workers" id="workers"></div><div class="worker-foot"><span>Last cycle</span><b id="duration">0 ms</b></div></div></div>
+  </section>
+
+  <section id="page-feeds" class="page"><div class="section-head"><div><div class="eyebrow">SOURCE CONTROL</div><h2>Intelligence Feeds</h2><p>Real external sources and their latest collection status.</p></div><button class="btn primary" id="feedSync">↻ Collect now</button></div><div class="feed-grid" id="feedGrid"></div><div class="info-card"><b>Collection model</b><span>External sources are collected on the server, not in the browser. API credentials remain in <code>.env</code>. The default scheduler respects public-feed update guidance; use <b>Sync now</b> for an immediate manual collection.</span></div></section>
+
+  <section id="page-indicators" class="page"><div class="section-head"><div><div class="eyebrow">UNIFIED INTELLIGENCE</div><h2>Indicators</h2><p>Search, filter and inspect the normalized intelligence store.</p></div><a class="btn primary" href="/api/export">Export CSV</a></div><div class="filters"><input id="search" placeholder="Search IP, domain, URL, CVE, source or malware…"><select id="severity"><option>ALL</option><option>CRITICAL</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select></div><div class="card"><div class="table-wrap tall"><table><thead><tr><th>Indicator</th><th>Type</th><th>Source</th><th>Confidence</th><th>Risk</th><th>Last seen</th><th>Malware / context</th></tr></thead><tbody id="indicatorBody"></tbody></table></div></div></section>
+
+  <section id="page-graph" class="page"><div class="section-head"><div><div class="eyebrow">MODULE 2</div><h2>Dynamic Threat Relationship Graph</h2><p>Relationships are derived from shared malware families and tags. This is correlation, not attribution.</p></div><button class="btn ghost" id="graphReload">Reload graph</button></div><div class="card graph-card"><svg id="graphSvg" viewBox="0 0 1100 600" preserveAspectRatio="xMidYMid meet"></svg><div class="legend"><span><i class="dot critical"></i>Critical</span><span><i class="dot high"></i>High</span><span><i class="dot medium"></i>Medium</span><span><i class="dot low"></i>Low</span></div></div></section>
+
+  <section id="page-campaigns" class="page"><div class="section-head"><div><div class="eyebrow">MODULE 2</div><h2>Attack Campaign Detection</h2><p>Heuristic clusters built from shared malware or threat tags.</p></div></div><div id="campaignGrid" class="campaign-grid"></div></section>
+
+  <section id="page-risk" class="page"><div class="section-head"><div><div class="eyebrow">MODULE 3</div><h2>Risk Analysis</h2><p>Transparent risk estimation using confidence, recency, source context and indicator type.</p></div></div><div class="risk-grid"><div class="risk-score card"><span>Current average risk</span><strong id="riskBig">0</strong><div class="risk-meter"><i id="riskMeter"></i></div><small>Not a guarantee of maliciousness. Validate high-risk indicators in context.</small></div><div class="card"><h3>Severity distribution</h3><div id="severityBars" class="bars"></div></div><div class="card"><h3>Source contribution</h3><div id="sourceBars" class="bars"></div></div></div></section>
+</main>
+</div>
+<div id="toast" class="toast"></div>
+<script>window.SENTINEL_CONFIG={refreshSeconds:{{ refresh_seconds }}};</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>
